@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartResumeScreener | Automated Event-Driven Resume Pipeline on AWS</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #0f766e;
+      --aws-orange: #ea580c;
+      --soft-blue: #eff6ff;
+      --soft-teal: #f0fdfa;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    .navbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: var(--aws-orange);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      background: transparent;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .btn-light {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-light:hover { background: #f8fafc; }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+      color: #fff;
+      padding: 64px 24px;
+      text-align: center;
+    }
+    .hero-inner { max-width: 880px; margin: 0 auto; }
+    .hero h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    .section-title {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .section-sub {
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 28px;
+      font-size: 0.96rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .step-num {
+      display: inline-block;
+      background: var(--soft-blue);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+
+    .aws-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 42px;
+    }
+    .aws-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .aws-pill {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .role-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .role-admin { background: #dbeafe; color: #1e40af; }
+    .role-recruiter { background: #dcfce7; color: #166534; }
+    .role-reviewer { background: #fef3c7; color: #92400e; }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">
+      <span>SmartResumeScreener</span>
+      <span class="brand-badge">AWS Event-Driven</span>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Home</a>
+      {% if user %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Open Dashboard ({{ user.role }})</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline">Sign Out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary">HR Portal Sign In</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Automated Resume Screening Pipeline on AWS</h1>
+      <p>
+        Upload resumes in PDF, Word (.docx), or plain text (.txt) formats. An event-driven AWS pipeline
+        automatically extracts candidate names, contact details, skills, experience, and education, scores
+        every applicant consistently against job criteria, enforces role-based privacy, and exports HR reports.
+      </p>
+      <div class="hero-actions">
+        {% if user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Screening Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In to HR Dashboard</a>
+        {% endif %}
+        <a href="#pipeline" class="btn btn-light">See How It Works</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="pipeline">
+    <h2 class="section-title">How the Event-Driven Pipeline Works</h2>
+    <p class="section-sub">Decoupled intake, multi-format extraction, consistent 100-point scoring, and real-time notifications.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="step-num">Step 1 &bull; Intake</span>
+        <h3>Upload to Amazon S3</h3>
+        <p>Recruiters and Admins upload PDF, DOCX, or TXT resumes in bulk. Files are stored securely in Amazon S3 and queued immediately.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">Step 2 &bull; Event Trigger</span>
+        <h3>S3 Event &rarr; Amazon SQS</h3>
+        <p>S3 ObjectCreated notifications push events into an Amazon SQS queue so hundreds of resumes are buffered without slowing down the UI.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">Step 3 &bull; Extract &amp; Score</span>
+        <h3>Textract + Scoring Engine</h3>
+        <p>Amazon Textract extracts text from PDFs, while DOCX/TXT parsers extract text directly. Each profile is scored out of 100 (Skills 60, Experience 25, Education 15).</p>
+      </div>
+      <div class="card">
+        <span class="step-num">Step 4 &bull; Store &amp; Alert</span>
+        <h3>DynamoDB + SNS + Reports</h3>
+        <p>Structured profiles are saved in Amazon DynamoDB. High-scoring candidates trigger Amazon SNS alerts, and Admins export CSV reports.</p>
+      </div>
+    </div>
+
+    <div class="aws-strip">
+      <h2 class="section-title" style="margin-bottom: 6px;">AWS Services Integrated via Boto3 &amp; IAM Role</h2>
+      <p class="section-sub" style="margin-bottom: 10px;">Zero hardcoded AWS keys in code &mdash; secured using EC2 IAM Instance Profile permissions.</p>
+      <div class="aws-badges">
+        <span class="aws-pill">Amazon EC2 (Flask Host)</span>
+        <span class="aws-pill">Amazon S3 (Resumes &amp; Reports)</span>
+        <span class="aws-pill">Amazon SQS (Event Queue)</span>
+        <span class="aws-pill">Amazon Textract (PDF Extraction)</span>
+        <span class="aws-pill">Amazon DynamoDB (Profiles, Jobs &amp; Users)</span>
+        <span class="aws-pill">Amazon SNS (High-Score Alerts)</span>
+        <span class="aws-pill">AWS IAM (Role-Based Credentials)</span>
+      </div>
+    </div>
+
+    <h2 class="section-title">Role-Based Access Control (RBAC)</h2>
+    <p class="section-sub">Candidate data is visible only to authorized HR roles and departments.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="role-badge role-admin">Admin</span>
+        <h3>Full Visibility &amp; Governance</h3>
+        <p>Creates job openings, uploads resumes, manages HR users and roles, views all departments with full contact info, and exports CSV reports archived to S3.</p>
+      </div>
+      <div class="card">
+        <span class="role-badge role-recruiter">Recruiter</span>
+        <h3>Department Intake &amp; Shortlisting</h3>
+        <p>Creates job openings, uploads candidate resumes, views full profiles for their assigned department, and updates Shortlisted/Rejected decisions.</p>
+      </div>
+      <div class="card">
+        <span class="role-badge role-reviewer">Reviewer</span>
+        <h3>Masked Blind Screening</h3>
+        <p>Reviews scored candidates in their assigned department with candidate emails and phone numbers masked to prevent bias and protect PII.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    SmartResumeScreener &bull; Built with Python, Flask, Boto3 &amp; AWS Cloud Services
+  </footer>
+</body>
+</html>

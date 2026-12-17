@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | SmartResumeScreener</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f1f5f9 60%, #ecfeff 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      padding: 14px 24px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar a { color: #e2e8f0; text-decoration: none; font-size: 0.92rem; font-weight: 600; }
+    .topbar a:hover { color: #fff; }
+    .wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .alert-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .alert-success { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .alert-info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      margin-bottom: 16px;
+    }
+    input:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-submit:hover { background: var(--primary-dark); }
+
+    .demo-box {
+      margin-top: 22px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+    .demo-box h3 { font-size: 0.88rem; margin-bottom: 8px; color: #334155; }
+    .demo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid #e2e8f0;
+      gap: 8px;
+    }
+    .demo-row:first-of-type { border-top: none; }
+    .fill-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fill-btn:hover { background: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>SmartResumeScreener</strong>
+    <a href="{{ url_for('index') }}">&larr; Back to Home</a>
+  </header>
+
+  <div class="wrap">
+    <div class="login-card">
+      <h1>HR Portal Sign In</h1>
+      <p class="subtitle">Authenticate with your role-based account stored in Amazon DynamoDB.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="e.g. admin" required autocomplete="username">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" required autocomplete="current-password">
+
+        <button type="submit" class="btn-submit">Sign In</button>
+      </form>
+
+      <div class="demo-box">
+        <h3>Starter RBAC Demo Accounts</h3>
+        <div class="demo-row">
+          <span><strong>Admin:</strong> <code>admin</code> / <code>Admin@123</code></span>
+          <button type="button" class="fill-btn" onclick="fillLogin('admin', 'Admin@123')">Use</button>
+        </div>
+        <div class="demo-row">
+          <span><strong>Recruiter:</strong> <code>recruiter</code> / <code>Recruiter@123</code></span>
+          <button type="button" class="fill-btn" onclick="fillLogin('recruiter', 'Recruiter@123')">Use</button>
+        </div>
+        <div class="demo-row">
+          <span><strong>Reviewer:</strong> <code>reviewer</code> / <code>Reviewer@123</code></span>
+          <button type="button" class="fill-btn" onclick="fillLogin('reviewer', 'Reviewer@123')">Use</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fillLogin(user, pass) {
+      document.getElementById("username").value = user;
+      document.getElementById("password").value = pass;
+    }
+  </script>
+</body>
+</html>

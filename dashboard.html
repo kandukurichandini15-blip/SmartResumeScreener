@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Screening Dashboard | SmartResumeScreener</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .navbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-size: 1.15rem; font-weight: 700; }
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .pill-ok { background: #14532d; color: #bbf7d0; }
+    .pill-warn { background: #7c2d12; color: #fed7aa; }
+    .nav-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+    .alert-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .alert-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .alert-success { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .alert-info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.7rem; font-weight: 700; margin-top: 4px; color: var(--ink); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .two-col .card { margin-bottom: 0; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1.12rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+    input[type="text"], input[type="number"], input[type="password"], input[type="file"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-neutral { background: #e2e8f0; color: #0f172a; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .toolbar input, .toolbar select {
+      width: auto;
+      min-width: 160px;
+      flex: 1;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-QUEUED { background: #fef3c7; color: #92400e; }
+    .st-PROCESSED { background: #dbeafe; color: #1e40af; }
+    .st-SHORTLISTED { background: #dcfce7; color: #166534; }
+    .st-REJECTED { background: #fee2e2; color: #991b1b; }
+    .st-FAILED { background: #fecaca; color: #7f1d1d; }
+
+    .skill-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      margin: 2px 2px 2px 0;
+    }
+    .skill-hit { background: #dcfce7; color: #166534; }
+    .skill-miss { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
+
+    .score-pill {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #0f172a;
+    }
+    .actions-cell {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pii-tag {
+      font-size: 0.72rem;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">SmartResumeScreener</div>
+    <div class="user-meta">
+      <span>{{ user.full_name }}</span>
+      <span class="pill">{{ user.role }}</span>
+      <span class="pill">Dept: {{ user.assigned_department }}</span>
+      <span class="pill {{ 'pill-ok' if s3_configured|default(false) else 'pill-warn' }}">S3: {{ 'Ready' if s3_configured|default(false) else 'Unset' }}</span>
+      <span class="pill {{ 'pill-ok' if sqs_configured|default(false) else 'pill-warn' }}">SQS: {{ 'Ready' if sqs_configured|default(false) else 'Unset' }}</span>
+      <span class="pill {{ 'pill-ok' if sns_configured|default(false) else 'pill-warn' }}">SNS: {{ 'Ready' if sns_configured|default(false) else 'Optional' }}</span>
+      <a href="{{ url_for('index') }}" class="nav-btn">Home</a>
+      <a href="{{ url_for('logout') }}" class="nav-btn">Sign Out</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% if access_error %}
+      <div class="alert alert-danger">{{ access_error }}</div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Visible Candidates</div>
+        <div class="stat-val" id="stat-total">{{ stats.total }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Processed</div>
+        <div class="stat-val" id="stat-processed">{{ stats.processed }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Shortlisted</div>
+        <div class="stat-val" id="stat-shortlisted">{{ stats.shortlisted }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In SQS Queue</div>
+        <div class="stat-val" id="stat-queued">{{ stats.queued }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average Score</div>
+        <div class="stat-val" id="stat-avg">{{ stats.avg_score }}/100</div>
+      </div>
+    </div>
+
+    {% if user.role in ['Admin', 'Recruiter'] %}
+    <div class="two-col">
+      <section class="card">
+        <h2>Upload Resumes (PDF, DOCX, TXT)</h2>
+        <p class="muted">Files upload directly to Amazon S3 and trigger SQS + Textract processing.</p>
+        <form method="POST" action="{{ url_for('upload_resumes') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="upload-job">Target Job Opening</label>
+          <select id="upload-job" name="job_id" required>
+            {% for job in jobs %}
+              <option value="{{ job.job_id }}">{{ job.job_id }} &mdash; {{ job.title }} ({{ job.department }})</option>
+            {% endfor %}
+          </select>
+
+          <label for="resume-files">Select Resume Files (Multiple Allowed)</label>
+          <input type="file" id="resume-files" name="resumes" accept=".pdf,.docx,.txt" multiple required>
+
+          <div style="margin-top: 14px;">
+            <button type="submit" class="btn btn-primary" id="upload-btn">Upload &amp; Screen Resumes</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Create Job Opening</h2>
+        <p class="muted">Define consistent scoring criteria (Skills 60, Experience 25, Education 15).</p>
+        <form method="POST" action="{{ url_for('create_job') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-row">
+            <div>
+              <label for="job-title">Job Title</label>
+              <input type="text" id="job-title" name="title" placeholder="e.g. Cloud Support Engineer" required>
+            </div>
+            <div>
+              <label for="job-dept">Department</label>
+              <input type="text" id="job-dept" name="department" value="{{ 'Engineering' if user.assigned_department == 'All' else user.assigned_department }}" required>
+            </div>
+          </div>
+
+          <label for="job-skills">Required Skills (comma-separated)</label>
+          <input type="text" id="job-skills" name="required_skills" placeholder="python, aws, linux, sql, docker" required>
+
+          <div class="form-row">
+            <div>
+              <label for="job-exp">Min Experience (Years)</label>
+              <input type="number" id="job-exp" name="min_experience_years" min="0" step="0.5" value="1">
+            </div>
+            <div>
+              <label for="job-edu">Min Education</label>
+              <select id="job-edu" name="min_education">
+                <option value="Diploma">Diploma</option>
+                <option value="Bachelor" selected>Bachelor</option>
+                <option value="Master">Master</option>
+                <option value="PhD">PhD</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button type="submit" class="btn btn-primary">Save Job Opening</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    {% endif %}
+
+    <section class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <div>
+          <h2>Candidate Screening Pipeline</h2>
+          <p class="muted">
+            {% if user.role == 'Reviewer' %}
+              Reviewer mode active: candidate email &amp; phone are masked for blind evaluation.
+            {% else %}
+              Showing candidates authorized for your role and department scope.
+            {% endif %}
+          </p>
+        </div>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="refreshCandidates()">Refresh Queue</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="filter-search" placeholder="Search name, skill, or file..." oninput="applyTableFilters()">
+        <select id="filter-job" onchange="applyTableFilters()">
+          <option value="">All Job Openings</option>
+          {% for job in jobs %}
+            <option value="{{ job.job_id }}">{{ job.job_id }} - {{ job.title }}</option>
+          {% endfor %}
+        </select>
+        <select id="filter-status" onchange="applyTableFilters()">
+          <option value="">All Statuses</option>
+          <option value="QUEUED">QUEUED</option>
+          <option value="PROCESSED">PROCESSED</option>
+          <option value="SHORTLISTED">SHORTLISTED</option>
+          <option value="REJECTED">REJECTED</option>
+          <option value="FAILED">FAILED</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Contact</th>
+              <th>Job / Dept</th>
+              <th>Skills Match</th>
+              <th>Exp &amp; Edu</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody id="candidates-tbody">
+            {% if not candidates %}
+              <tr><td colspan="8" class="muted">No candidate profiles available for your view yet.</td></tr>
+            {% else %}
+              {% for c in candidates %}
+              <tr data-job="{{ c.job_id }}" data-status="{{ c.status }}" data-search="{{ (c.name ~ ' ' ~ c.filename ~ ' ' ~ (c.skills|join(' ')))|lower }}">
+                <td>
+                  <strong>{{ c.name }}</strong><br>
+                  <span class="muted">{{ c.filename }} ({{ c.file_format }})</span><br>
+                  <span class="muted">{{ c.candidate_id }}</span>
+                </td>
+                <td>
+                  {{ c.email }}<br>
+                  <span class="muted">{{ c.phone }}</span>
+                  {% if c.pii_masked %}
+                    <br><span class="pii-tag">PII Masked</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <strong>{{ c.job_title }}</strong><br>
+                  <span class="muted">{{ c.job_id }} &bull; {{ c.department }}</span>
+                </td>
+                <td>
+                  {% for s in c.matched_skills %}
+                    <span class="skill-chip skill-hit">{{ s }}</span>
+                  {% endfor %}
+                  {% for s in c.missing_skills %}
+                    <span class="skill-chip skill-miss">{{ s }}</span>
+                  {% endfor %}
+                  {% if not c.matched_skills and not c.missing_skills %}
+                    <span class="muted">Pending extraction</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {{ c.experience_years }} yrs<br>
+                  <span class="muted">{{ c.education }}</span>
+                </td>
+                <td>
+                  <span class="score-pill">{{ c.score }}/100</span><br>
+                  {% set bd = c.score_breakdown or {} %}
+                  <span class="muted">
+                    S:{{ bd.get('skills_score', 0) }} E:{{ bd.get('experience_score', 0) }} Ed:{{ bd.get('education_score', 0) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge st-{{ c.status }}">{{ c.status }}</span>
+                  {% if c.error_message %}
+                    <div class="muted" style="color:#b91c1c; max-width:180px;">{{ c.error_message }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="actions-cell">
+                    <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=c.candidate_id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="SHORTLISTED">
+                      <button type="submit" class="btn btn-success btn-sm">Shortlist</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=c.candidate_id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="REJECTED">
+                      <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Active Job Openings &amp; Criteria</h2>
+      <div class="table-wrap" style="margin-top: 10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Job ID</th>
+              <th>Title</th>
+              <th>Department</th>
+              <th>Required Skills</th>
+              <th>Min Exp</th>
+              <th>Min Education</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr>
+              <td><strong>{{ job.job_id }}</strong></td>
+              <td>{{ job.title }}</td>
+              <td>{{ job.department }}</td>
+              <td>
+                {% for s in job.required_skills %}
+                  <span class="skill-chip skill-hit">{{ s }}</span>
+                {% endfor %}
+              </td>
+              <td>{{ job.min_experience_years }} yrs</td>
+              <td>{{ job.min_education }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="muted">No job openings found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {% if user.role == 'Admin' %}
+    <div class="two-col">
+      <section class="card">
+        <h2>Export Candidate Reports (Admin)</h2>
+        <p class="muted">Download a CSV report from DynamoDB and archive a copy to Amazon S3 (<code>reports/</code>).</p>
+        <form method="GET" action="{{ url_for('export_report') }}">
+          <label for="exp-job">Filter by Job Opening (Optional)</label>
+          <select id="exp-job" name="job_id">
+            <option value="">All Jobs</option>
+            {% for job in jobs %}
+              <option value="{{ job.job_id }}">{{ job.job_id }} - {{ job.title }}</option>
+            {% endfor %}
+          </select>
+
+          <label for="exp-status">Filter by Status (Optional)</label>
+          <select id="exp-status" name="status">
+            <option value="">All Statuses</option>
+            <option value="PROCESSED">PROCESSED</option>
+            <option value="SHORTLISTED">SHORTLISTED</option>
+            <option value="REJECTED">REJECTED</option>
+          </select>
+
+          <div style="margin-top: 14px;">
+            <button type="submit" class="btn btn-primary">Download CSV Report</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Create HR Team User (Admin)</h2>
+        <p class="muted">Assign roles and department boundaries stored in DynamoDB.</p>
+        <form method="POST" action="{{ url_for('create_user') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-row">
+            <div>
+              <label for="new-username">Username</label>
+              <input type="text" id="new-username" name="username" placeholder="e.g. reviewer2" required>
+            </div>
+            <div>
+              <label for="new-fullname">Full Name</label>
+              <input type="text" id="new-fullname" name="full_name" placeholder="e.g. Sneha Rao" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="new-password">Password</label>
+              <input type="password" id="new-password" name="password" placeholder="Temporary password" required>
+            </div>
+            <div>
+              <label for="new-role">Role</label>
+              <select id="new-role" name="role">
+                <option value="Reviewer">Reviewer (PII Masked)</option>
+                <option value="Recruiter">Recruiter</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-dept">Department</label>
+              <input type="text" id="new-dept" name="assigned_department" value="Engineering" required>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button type="submit" class="btn btn-primary">Add User</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 24px;">
+      <h2>Registered HR Users</h2>
+      <div class="table-wrap" style="margin-top: 10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Role</th>
+              <th>Assigned Department</th>
+              <th>Created At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users_list %}
+            <tr>
+              <td><strong>{{ u.username }}</strong></td>
+              <td>{{ u.full_name }}</td>
+              <td><span class="pill">{{ u.role }}</span></td>
+              <td>{{ u.assigned_department }}</td>
+              <td class="muted">{{ u.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted">No users found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    const CSRF_TOKEN = {{ csrf_token() | tojson }};
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
+    function applyTableFilters() {
+      const q = (document.getElementById("filter-search").value || "").toLowerCase().trim();
+      const job = document.getElementById("filter-job").value;
+      const status = document.getElementById("filter-status").value;
+      const rows = document.querySelectorAll("#candidates-tbody tr[data-status]");
+
+      rows.forEach((row) => {
+        const matchSearch = !q || (row.getAttribute("data-search") || "").includes(q);
+        const matchJob = !job || row.getAttribute("data-job") === job;
+        const matchStatus = !status || row.getAttribute("data-status") === status;
+        row.style.display = (matchSearch && matchJob && matchStatus) ? "" : "none";
+      });
+    }
+
+    function renderCandidates(data) {
+      if (data.stats) {
+        document.getElementById("stat-total").textContent = data.stats.total;
+        document.getElementById("stat-processed").textContent = data.stats.processed;
+        document.getElementById("stat-shortlisted").textContent = data.stats.shortlisted;
+        document.getElementById("stat-queued").textContent = data.stats.queued;
+        document.getElementById("stat-avg").textContent = data.stats.avg_score + "/100";
+      }
+
+      const tbody = document.getElementById("candidates-tbody");
+      const list = data.candidates || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="muted">No candidate profiles available for your view yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((c) => {
+        const matched = (c.matched_skills || []).map((s) => `<span class="skill-chip skill-hit">${escapeHtml(s)}</span>`).join("");
+        const missing = (c.missing_skills || []).map((s) => `<span class="skill-chip skill-miss">${escapeHtml(s)}</span>`).join("");
+        const skillsHtml = (matched || missing) ? (matched + missing) : '<span class="muted">Pending extraction</span>';
+        const bd = c.score_breakdown || {};
+        const piiHtml = c.pii_masked ? '<br><span class="pii-tag">PII Masked</span>' : '';
+        const errHtml = c.error_message ? `<div class="muted" style="color:#b91c1c; max-width:180px;">${escapeHtml(c.error_message)}</div>` : '';
+        const searchStr = `${c.name || ""} ${c.filename || ""} ${(c.skills || []).join(" ")}`.toLowerCase();
+        const actionUrl = `/candidates/${encodeURIComponent(c.candidate_id)}/status`;
+
+        return `
+          <tr data-job="${escapeHtml(c.job_id)}" data-status="${escapeHtml(c.status)}" data-search="${escapeHtml(searchStr)}">
+            <td>
+              <strong>${escapeHtml(c.name)}</strong><br>
+              <span class="muted">${escapeHtml(c.filename)} (${escapeHtml(c.file_format)})</span><br>
+              <span class="muted">${escapeHtml(c.candidate_id)}</span>
+            </td>
+            <td>
+              ${escapeHtml(c.email)}<br>
+              <span class="muted">${escapeHtml(c.phone)}</span>
+              ${piiHtml}
+            </td>
+            <td>
+              <strong>${escapeHtml(c.job_title)}</strong><br>
+              <span class="muted">${escapeHtml(c.job_id)} &bull; ${escapeHtml(c.department)}</span>
+            </td>
+            <td>${skillsHtml}</td>
+            <td>
+              ${escapeHtml(c.experience_years)} yrs<br>
+              <span class="muted">${escapeHtml(c.education)}</span>
+            </td>
+            <td>
+              <span class="score-pill">${escapeHtml(c.score)}/100</span><br>
+              <span class="muted">S:${escapeHtml(bd.skills_score || 0)} E:${escapeHtml(bd.experience_score || 0)} Ed:${escapeHtml(bd.education_score || 0)}</span>
+            </td>
+            <td>
+              <span class="badge st-${escapeHtml(c.status)}">${escapeHtml(c.status)}</span>
+              ${errHtml}
+            </td>
+            <td>
+              <div class="actions-cell">
+                <form method="POST" action="${actionUrl}">
+                  <input type="hidden" name="csrf_token" value="${escapeHtml(CSRF_TOKEN)}">
+                  <input type="hidden" name="status" value="SHORTLISTED">
+                  <button type="submit" class="btn btn-success btn-sm">Shortlist</button>
+                </form>
+                <form method="POST" action="${actionUrl}">
+                  <input type="hidden" name="csrf_token" value="${escapeHtml(CSRF_TOKEN)}">
+                  <input type="hidden" name="status" value="REJECTED">
+                  <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      applyTableFilters();
+    }
+
+    async function refreshCandidates() {
+      try {
+        const res = await fetch("{{ url_for('api_candidates') }}");
+        if (!res.ok) return;
+        const data = await res.json();
+        renderCandidates(data);
+      } catch (err) {
+        console.error("Queue refresh error:", err);
+      }
+    }
+
+    // Automatically poll every 5 seconds when resumes are queued in SQS
+    setInterval(() => {
+      const queuedVal = parseInt(document.getElementById("stat-queued").textContent || "0", 10);
+      if (queuedVal > 0) {
+        refreshCandidates();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
